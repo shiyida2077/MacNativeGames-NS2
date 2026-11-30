@@ -37,6 +37,17 @@ new features on that branch (or a `switch2-pro2-xxx` branch cut from it), then r
 7. Code copied from nxnative (MIT) keeps its attribution header; `switch2_proto.h` already
    says where it came from.
 
+## Rebase only: our commits are a minimal patch on the newest main
+
+The sync is a rebase, never a merge, and upstream code never enters the feature
+branch by any other road (no cherry-pick from `upstream/main`, no hand-copied
+upstream change in the working tree). When an upstream change touches a file our
+patch also touches, the agent adapts *our* patch to the new main; the agent never
+adapts upstream code to the patch. The patch stays as small as it can be: when
+upstream implements something our patch also did, the agent deletes our copy
+instead of keeping two implementations. The agent rechecks this on every sync by
+reading the commits `main..switch2-pro2`.
+
 ## Everyday commands
 
 ```sh
@@ -110,3 +121,83 @@ git diff main..switch2-pro2 > /Volumes/PortableSSD/MacNative/output/sw2-pro2.pat
 - Bluetooth pairing and permissions happen inside the game (first frame starts the scan;
   the system asks for Bluetooth access once per bundle).
 - Single controller per game process, single player; no Joy-Con 2 support.
+
+## Session working rules (recorded 2026-11-30)
+
+These apply to MacNativeGames, Ryulynx and nxnative work in this workspace. They
+are also recorded in `/Volumes/PortableSSD/MacNative/AGENTS.md`,
+`nxnative/AGENTS.md` and `ryulynx/AGENTS.md`; keep all copies aligned when editing
+common rules.
+
+### Writing rules precisely
+
+Every rule must name its actor and condition explicitly. "The agent" means the AI
+assistant, never the user. "The user" means the human. Avoid shorthand whose subject
+can be read as either party. Before adding or editing a rule, check: who acts, under
+what condition, what is forbidden, and what is still allowed. If a rule needs
+interpretation, rewrite it.
+
+### Project scope and memory
+
+This workspace covers three equal workstreams, not just controller input:
+(1) building and packing playable Mac/iOS game apps with nxnative and MacNativeGames;
+(2) running and fixing those games/emulators (Ryulynx, MacNativeGames, nxnative);
+(3) adding Switch 2 Pro Controller 2 Bluetooth input to the three projects.
+When the user asks for a recap, "what we did", or project status, the agent must
+include all three workstreams and must not reduce the work to controller support.
+The compiled/packed games, their profiles, icons, shaders, build scripts and app
+outputs are core project work.
+
+### Answering the user
+
+The agent gives the short answer first: status, whether the user must do anything,
+which apps matter, and why. The agent does not dump commit hashes, parameters,
+version details or a full audit unless asked. A simple update note is enough; the
+user should not have to spend hours reading to understand the result. When reporting
+upstream changes, the agent answers only the practical question: whether to rebuild,
+which apps to rebuild, which apps to ignore, and the shortest reason.
+
+Default report shape:
+
+```text
+State: done / not done
+User action: needed / not needed
+If needed: the few concrete apps or commands
+If not needed: say "不用管"
+```
+
+The agent adds technical detail only when requested.
+
+### Build, launch and testing boundaries
+
+The user starts builds, compiles and desktop launches. The agent prepares source,
+scripts and documents only; the agent never starts a compile, `open`, CUA instance or
+app process on the user's behalf. The agent validates only after the user reports
+results.
+
+While the user is testing, the agent must not touch the desktop, must not open a
+second app instance, and must not kill any process. The agent may only inspect
+files/logs or answer questions unless the user explicitly permits a UI action.
+
+### Scope and git boundaries
+
+The agent works only on the three in-scope projects: MacNativeGames, Ryulynx and
+nxnative. SW2WebShell, Electron shells, browser injection and cloud-game clients are
+closed unless the user explicitly reopens them.
+
+For git/network trouble, the agent first gives a short command such as
+`timeout 15 git -c http.version=HTTP/1.1 ls-remote origin refs/heads/main`, asks
+the user to confirm, and stops. The agent does not switch to API/curl, long fetches,
+long tool waits, background jobs or alternative download paths without asking. The
+agent uses git directly for git work. A normal `git pull --ff-only origin main` is
+enough when the user asks to pull; the agent does not wrap it in diagnostics or waits
+unless it fails.
+
+The agent does not commit or push unless the user explicitly asks. Working-tree
+changes in these repos remain local until then.
+
+### Standing constraints
+
+The agent preserves the user's established constraints without asking again:
+green/local tool installs only, Bluetooth pairing sessions are expensive, and app
+outputs go to `/Volumes/PortableSSD/MacNative/output/` for MacNativeGames.
